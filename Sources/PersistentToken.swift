@@ -25,25 +25,34 @@
 
 import Foundation
 
-/// A `PersistentToken` represents a `Token` stored in the `Keychain`. The keychain assigns each
-/// saved `token` a unique `identifier` which can be used to recover the token from the keychain at
+/// A `PersistentToken` represents a `Token` stored in the `OTPKeychain`. The keychain assigns each
+/// saved `token` a unique `id` which can be used to recover the token from the keychain at
 /// a later time.
-public struct PersistentToken: Equatable, Hashable {
+public struct PersistentToken: Equatable, Hashable, Identifiable {
     /// A `Token` stored in the keychain.
     public let token: Token
     /// The keychain's persistent identifier for the saved token.
-    public let identifier: Data
+    public let id: String
+    
+    /// Used to store the encoded `CKRecord.ID` so that local records can be matched with records on the server.
+    public var ckData: Data?
 
     /// Initializes a new `PersistentToken` with the given properties.
-    internal init(token: Token, identifier: Data) {
+    public init(token: Token, id: String, ckData: Data?) {
         self.token = token
-        self.identifier = identifier
+        self.id = id
+        self.ckData = ckData
+    }
+    
+    /// Equatable implementation
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.id == rhs.id
     }
 
-    /// Hashes the persistent token's identifier into the given hasher, providing `Hashable` conformance.
+    /// Hashes the persistent token's id into the given hasher, providing `Hashable` conformance.
     public func hash(into hasher: inout Hasher) {
-        // Since we expect every `PersistentToken`s identifier to be unique, the identifier's hash
+        // Since we expect every `PersistentToken`s id to be unique, the id's hash
         // value makes a simple and adequate hash value for the struct as a whole.
-        hasher.combine(identifier)
+        hasher.combine(id)
     }
 }

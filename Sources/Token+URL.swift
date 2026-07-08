@@ -24,14 +24,16 @@
 //
 
 import Foundation
+#if canImport(Base32)
 import Base32
+#endif /* canImport(Base32) */
 
 public extension Token {
     // MARK: Serialization
 
     /// Serializes the token to a URL.
     func toURL() throws -> URL {
-        return try urlForToken(
+        try urlForToken(
             name: name,
             issuer: issuer,
             factor: generator.factor,
