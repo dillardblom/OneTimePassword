@@ -102,6 +102,9 @@ public final class OTPKeychain {
             return [
                 kSecAttrGeneric as String:  encodedData as NSData,
                 kSecValueData as String:    token.generator.secret as NSData,
+                // TOTP seeds must never leave this device: no iCloud Keychain sync,
+                // no restore onto a different device from an encrypted backup.
+                kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
             ]
         }
         catch {
